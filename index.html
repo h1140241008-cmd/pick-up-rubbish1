@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDGs性別平權</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #cceeff;
+      overflow-x: hidden;
+    }
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background-color: rgba(255,255,255,0.9);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+    #title {
+      font-size: 24px;
+      font-weight: bold;
+    }
+    #score {
+      font-size: 20px;
+    }
+    .village {
+      margin-top: 70px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+    }
+    .hut {
+      width: 100px;
+      height: 100px;
+      background-color: #ffcc66;
+      border: 3px solid #aa7722;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-weight: bold;
+      position: relative;
+    }
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: white;
+      padding: 20px;
+      border: 2px solid #333;
+      border-radius: 10px;
+      display: none;
+      z-index: 2000;
+      width: 300px;
+      text-align: center;
+    }
+    .popup button {
+      margin-top: 10px;
+      padding: 5px 10px;
+    }
+    #result {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: white;
+      padding: 20px;
+      border: 2px solid #333;
+      border-radius: 10px;
+      text-align: center;
+      z-index: 2000;
+    }
+    #result button {
+      margin-top: 10px;
+      padding: 5px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div id="title">SDGs性別平權</div>
+    <div id="score">答對題數：0</div>
+  </header>
+
+  <div class="village">
+    <!-- 生成10個茅草屋 -->
+    <div class="hut" data-index="0">屋1</div>
+    <div class="hut" data-index="1">屋2</div>
+    <div class="hut" data-index="2">屋3</div>
+    <div class="hut" data-index="3">屋4</div>
+    <div class="hut" data-index="4">屋5</div>
+    <div class="hut" data-index="5">屋6</div>
+    <div class="hut" data-index="6">屋7</div>
+    <div class="hut" data-index="7">屋8</div>
+    <div class="hut" data-index="8">屋9</div>
+    <div class="hut" data-index="9">屋10</div>
+  </div>
+
+  <div class="popup" id="questionPopup">
+    <div id="questionText"></div>
+    <div id="options"></div>
+    <button id="closeBtn" style="display:none;">關閉</button>
+  </div>
+
+  <div id="result">
+    <div id="resultText"></div>
+    <button id="retryBtn" style="display:none;">重新挑戰</button>
+    <button id="nextBtn" style="display:none;" onclick="location.href='level2.html'">前往下一關</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "性別平等的SDG目標是？",
+        options: ["目標1：消除貧窮", "目標5：性別平等", "目標10：減少不平等"],
+        answer: 1
+      },
+      {
+        q: "哪種行為最能促進性別平等？",
+        options: ["重視男女教育機會", "只重視男性職場", "女性不參與決策"],
+        answer: 0
+      },
+      {
+        q: "女性在職場應享有什麼？",
+        options: ["平等薪酬", "較少休假", "限制升遷"],
+        answer: 0
+      },
+      {
+        q: "性別刻板印象是？",
+        options: ["對男女角色固定看法", "鼓勵平等機會", "法律保障措施"],
+        answer: 0
+      },
+      {
+        q: "支持性別平等的法律例子？",
+        options: ["性別工作平等法", "減稅法", "交通法規"],
+        answer: 0
+      },
+      {
+        q: "促進性別平等的方法是？",
+        options: ["提供教育資源給所有性別", "只教育男性", "忽略女性意見"],
+        answer: 0
+      },
+      {
+        q: "性別平等對社會有何影響？",
+        options: ["促進經濟發展", "增加歧視", "降低教育水平"],
+        answer: 0
+      },
+      {
+        q: "以下哪項屬於性別歧視？",
+        options: ["只給男性升遷機會", "男女同工同酬", "提供平等教育"],
+        answer: 0
+      },
+      {
+        q: "推動性別平等的國際組織？",
+        options: ["聯合國", "世界銀行", "國際奧委會"],
+        answer: 0
+      },
+      {
+        q: "性別平等教育應從哪裡開始？",
+        options: ["家庭、學校及社會", "只在大學", "只有男性學校"],
+        answer: 0
+      },
+    ];
+
+    let score = 0;
+    let answered = Array(questions.length).fill(false);
+
+    const huts = document.querySelectorAll('.hut');
+    const popup = document.getElementById('questionPopup');
+    const questionText = document.getElementById('questionText');
+    const optionsDiv = document.getElementById('options');
+    const closeBtn = document.getElementById('closeBtn');
+    const scoreDiv = document.getElementById('score');
+    const resultDiv = document.getElementById('result');
+    const resultText = document.getElementById('resultText');
+    const retryBtn = document.getElementById('retryBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    huts.forEach(hut => {
+      hut.addEventListener('click', () => {
+        const index = parseInt(hut.dataset.index);
+        if(answered[index]) return;
+        showQuestion(index);
+      });
+    });
+
+    function showQuestion(index) {
+      const q = questions[index];
+      questionText.textContent = q.q;
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if(i === q.answer) score++;
+          answered[index] = true;
+          scoreDiv.textContent = `答對題數：${score}`;
+          popup.style.display = "none";
+          checkAllAnswered();
+        };
+        optionsDiv.appendChild(btn);
+      });
+      closeBtn.style.display = 'none';
+      popup.style.display = "block";
+    }
+
+    function checkAllAnswered() {
+      if(answered.every(a => a)) {
+        resultDiv.style.display = "block";
+        if(score >= 8) {
+          resultText.textContent = `太棒了！你答對 ${score} 題，前往下一關吧！`;
+          nextBtn.style.display = "inline-block";
+          retryBtn.style.display = "none";
+        } else {
+          resultText.textContent = `你答對 ${score} 題，未達標準，請重新挑戰。`;
+          retryBtn.style.display = "inline-block";
+          nextBtn.style.display = "none";
+        }
+      }
+    }
+
+    retryBtn.addEventListener('click', () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>
